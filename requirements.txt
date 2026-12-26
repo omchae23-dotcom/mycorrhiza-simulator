@@ -4,4 +4,3 @@ pandas
 matplotlib
 networkx
 scikit-learn
-koreanize-matplotlib
