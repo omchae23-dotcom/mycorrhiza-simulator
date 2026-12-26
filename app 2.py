@@ -17,38 +17,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# -----------------------------
-# 전체 디자인
-# -----------------------------
-st.markdown("""
-<style>
-h1, h2, h3 {
-    color: #34463D !important;
-    font-weight: 700 !important;
-}
-
-p, label {
-    color: #46534B;
-}
-
-[data-testid="stMetricValue"] {
-    color: #486B57 !important;
-}
-
-[data-testid="stMetricLabel"] {
-    color: #526158 !important;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #F5F8F4;
-}
-
-.stSlider [data-baseweb="slider"] {
-    color: #789B83;
-}
-</style>
-""", unsafe_allow_html=True)
-
 FEATURES = ["phosphorus", "moisture", "carbon", "connectivity"]
 TARGETS = ["p_transfer", "carbon_transfer", "growth"]
 
@@ -160,13 +128,23 @@ st.sidebar.header("환경 조건 조절")
 
 phosphorus = st.sidebar.slider(
     "이용 가능한 인산염 수준",
-    0, 100, 50, 5,
-    help="식물이 이용할 수 있는 인산염이 상대적으로 어느 정도인지 설정합니다."
+    0, 100, 50, 5
 )
 
-moisture = st.sidebar.slider("토양 수분 수준", 0, 100, 60, 5)
-carbon = st.sidebar.slider("식물의 탄소 공급 수준", 0, 100, 70, 5)
-connectivity = st.sidebar.slider("공생 네트워크 연결 정도", 0, 100, 60, 5)
+moisture = st.sidebar.slider(
+    "토양 수분 수준",
+    0, 100, 60, 5
+)
+
+carbon = st.sidebar.slider(
+    "식물의 탄소 공급 수준",
+    0, 100, 70, 5
+)
+
+connectivity = st.sidebar.slider(
+    "공생 네트워크 연결 정도",
+    0, 100, 60, 5
+)
 
 input_df = pd.DataFrame([{
     "phosphorus": phosphorus,
@@ -202,15 +180,17 @@ r2.metric("탄소 제공 지표", f"{carbon_transfer:.1f} / 100")
 r3.metric("생장 반응 지표", f"{growth:.1f} / 100")
 
 # -----------------------------
-# 그래프 공통 색상
+# 그래프 공통 디자인
 # -----------------------------
 GRAPH_FONT = dict(
     family="Arial, sans-serif",
-    size=15,
-    color="#39483F"
+    size=17,
+    color="#F2F2F2"
 )
 
-GRID_COLOR = "#E5EAE5"
+GRID_COLOR = "#454545"
+PLOT_BG = "#0E0E0E"
+PAPER_BG = "#0E0E0E"
 
 # -----------------------------
 # 공생 네트워크
@@ -262,7 +242,7 @@ for start, end in selected_edges:
         y=[y0, y1],
         mode="lines",
         line=dict(
-            color="#B5C4B8",
+            color="#68766C",
             width=2
         ),
         hoverinfo="none",
@@ -278,13 +258,13 @@ fig_net.add_trace(go.Scatter(
     textposition="middle center",
     textfont=dict(
         size=14,
-        color="#34463D"
+        color="#294B35"
     ),
     marker=dict(
         size=42,
-        color="#DCEBDD",
+        color="#D8EAD8",
         line=dict(
-            color="#91B69A",
+            color="#86A98B",
             width=2
         )
     ),
@@ -301,13 +281,13 @@ fig_net.add_trace(go.Scatter(
     textposition="middle center",
     textfont=dict(
         size=14,
-        color="#34465A"
+        color="#294B63"
     ),
     marker=dict(
         size=42,
-        color="#DCEAF5",
+        color="#DCEAF7",
         line=dict(
-            color="#8CAFCB",
+            color="#8BAFCE",
             width=2
         )
     ),
@@ -318,12 +298,12 @@ fig_net.add_trace(go.Scatter(
 fig_net.update_layout(
     title=dict(
         text=f"연결된 관계: {len(selected_edges)}개",
-        font=dict(size=19, color="#34463D")
+        font=dict(size=22, color="#F2F2F2")
     ),
     font=GRAPH_FONT,
-    height=500,
-    plot_bgcolor="#FFFFFF",
-    paper_bgcolor="#FFFFFF",
+    height=530,
+    plot_bgcolor=PLOT_BG,
+    paper_bgcolor=PAPER_BG,
     margin=dict(l=40, r=40, t=65, b=45),
     xaxis=dict(
         visible=False,
@@ -336,7 +316,7 @@ fig_net.update_layout(
         scaleratio=1
     ),
     legend=dict(
-        font=dict(size=14, color="#39483F"),
+        font=dict(size=14, color="#F2F2F2"),
         orientation="h",
         y=-0.08
     )
@@ -362,9 +342,9 @@ fig_bar.add_trace(go.Bar(
     x=labels,
     y=values,
     marker=dict(
-        color=["#A9CDB1", "#A9C6DE", "#E8D2A8"],
+        color=["#A9CBB7", "#A9C7E2", "#E8CF9F"],
         line=dict(
-            color=["#789E82", "#819FBA", "#C8AD7D"],
+            color=["#86A98B", "#8BAFCE", "#C8AD7D"],
             width=1.5
         )
     ),
@@ -372,7 +352,7 @@ fig_bar.add_trace(go.Bar(
     textposition="outside",
     textfont=dict(
         size=16,
-        color="#39483F"
+        color="#FFFFFF"
     ),
     cliponaxis=False
 ))
@@ -380,34 +360,34 @@ fig_bar.add_trace(go.Bar(
 fig_bar.update_layout(
     title=dict(
         text="현재 환경 조건에서의 예측 결과",
-        font=dict(size=19, color="#34463D")
+        font=dict(size=22, color="#FFFFFF")
     ),
     font=GRAPH_FONT,
-    height=450,
-    plot_bgcolor="#FFFFFF",
-    paper_bgcolor="#FFFFFF",
+    height=480,
+    plot_bgcolor=PLOT_BG,
+    paper_bgcolor=PAPER_BG,
     margin=dict(l=55, r=30, t=75, b=65),
     showlegend=False,
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=16, color="#39483F")
+            font=dict(size=19, color="#FFFFFF")
         ),
-        tickfont=dict(size=14, color="#39483F"),
+        tickfont=dict(size=17, color="#FFFFFF"),
         showline=True,
-        linecolor="#C8D2CA"
+        linecolor="#777777"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=16, color="#39483F")
+            font=dict(size=19, color="#FFFFFF")
         ),
-        tickfont=dict(size=14, color="#39483F"),
+        tickfont=dict(size=17, color="#FFFFFF"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#C8D2CA",
+        linecolor="#777777",
         zeroline=False
     )
 )
@@ -459,10 +439,10 @@ fig_compare.add_trace(go.Bar(
     x=TARGET_LABELS,
     y=pred,
     name="현재 조건",
-    marker_color="#A9C6DE",
+    marker_color="#A9C7E2",
     text=[f"{v:.1f}" for v in pred],
     textposition="outside",
-    textfont=dict(size=14, color="#39483F"),
+    textfont=dict(size=14, color="#FFFFFF"),
     cliponaxis=False
 ))
 
@@ -470,26 +450,26 @@ fig_compare.add_trace(go.Bar(
     x=TARGET_LABELS,
     y=comparison_pred,
     name="비교 조건",
-    marker_color="#E8D2A8",
+    marker_color="#E8CF9F",
     text=[f"{v:.1f}" for v in comparison_pred],
     textposition="outside",
-    textfont=dict(size=14, color="#39483F"),
+    textfont=dict(size=14, color="#FFFFFF"),
     cliponaxis=False
 ))
 
 fig_compare.update_layout(
     title=dict(
         text="현재 조건과 비교 조건",
-        font=dict(size=19, color="#34463D")
+        font=dict(size=22, color="#FFFFFF")
     ),
     font=GRAPH_FONT,
-    height=500,
+    height=540,
     barmode="group",
-    plot_bgcolor="#FFFFFF",
-    paper_bgcolor="#FFFFFF",
+    plot_bgcolor=PLOT_BG,
+    paper_bgcolor=PAPER_BG,
     margin=dict(l=55, r=30, t=85, b=125),
     legend=dict(
-        font=dict(size=14, color="#39483F"),
+        font=dict(size=14, color="#FFFFFF"),
         orientation="h",
         y=1.08,
         x=0
@@ -497,24 +477,24 @@ fig_compare.update_layout(
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=16, color="#39483F")
+            font=dict(size=19, color="#FFFFFF")
         ),
-        tickfont=dict(size=13, color="#39483F"),
+        tickfont=dict(size=13, color="#FFFFFF"),
         tickangle=0,
         showline=True,
-        linecolor="#C8D2CA"
+        linecolor="#777777"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=16, color="#39483F")
+            font=dict(size=19, color="#FFFFFF")
         ),
-        tickfont=dict(size=14, color="#39483F"),
+        tickfont=dict(size=17, color="#FFFFFF"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#C8D2CA",
+        linecolor="#777777",
         zeroline=False
     )
 )
