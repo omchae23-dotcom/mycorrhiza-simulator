@@ -187,7 +187,7 @@ p_transfer, carbon_transfer, growth = [
 
 
 # -----------------------------
-# 현재 설정 표시
+# 현재 환경 조건
 # -----------------------------
 st.subheader("현재 환경 조건")
 
@@ -200,7 +200,7 @@ c4.metric("네트워크 연결", connectivity)
 
 
 # -----------------------------
-# 예측 결과 표시
+# 예측 결과
 # -----------------------------
 st.subheader("AI 모델의 시뮬레이션 결과")
 
@@ -258,7 +258,6 @@ possible_edges = [
 ]
 
 edge_count = int(round(1 + 8 * connectivity / 100))
-
 selected_edges = possible_edges[:edge_count]
 
 positions = {
@@ -275,13 +274,11 @@ edge_x = []
 edge_y = []
 
 for source, target in selected_edges:
-
     x0, y0 = positions[source]
     x1, y1 = positions[target]
 
     edge_x.extend([x0, x1, None])
     edge_y.extend([y0, y1, None])
-
 
 fig_network = go.Figure()
 
@@ -292,8 +289,8 @@ fig_network.add_trace(
         y=edge_y,
         mode="lines",
         line=dict(
-            width=2,
-            color="#999999"
+            width=3,
+            color="#64748B"
         ),
         hoverinfo="none",
         showlegend=False
@@ -307,12 +304,18 @@ fig_network.add_trace(
         y=[positions[p][1] for p in plants],
         mode="markers+text",
         text=plants,
-        textposition="middle left",
-        textfont=dict(size=14),
+        textposition="middle center",
+        textfont=dict(
+            size=16,
+            color="#123B25"
+        ),
         marker=dict(
-            size=35,
-            color="#9BD49B",
-            line=dict(width=2, color="#397A39")
+            size=48,
+            color="#A8E6B0",
+            line=dict(
+                width=3,
+                color="#26733B"
+            )
         ),
         name="식물",
         hovertemplate="%{text}<extra></extra>"
@@ -326,12 +329,18 @@ fig_network.add_trace(
         y=[positions[f][1] for f in fungi],
         mode="markers+text",
         text=fungi,
-        textposition="middle right",
-        textfont=dict(size=14),
+        textposition="middle center",
+        textfont=dict(
+            size=16,
+            color="#173B63"
+        ),
         marker=dict(
-            size=35,
-            color="#9BC8ED",
-            line=dict(width=2, color="#356B99")
+            size=48,
+            color="#A9D7FF",
+            line=dict(
+                width=3,
+                color="#28639A"
+            )
         ),
         name="균근균",
         hovertemplate="%{text}<extra></extra>"
@@ -339,28 +348,44 @@ fig_network.add_trace(
 )
 
 fig_network.update_layout(
-    title="식물과 균근균 사이의 공생 연결 구조",
+    title=dict(
+        text="식물과 균근균 사이의 공생 연결 구조",
+        font=dict(
+            size=21,
+            color="#222222"
+        )
+    ),
     xaxis=dict(
         visible=False,
-        range=[-1, 3]
+        range=[-0.8, 2.8]
     ),
     yaxis=dict(
         visible=False,
-        range=[-0.7, 3.7]
+        range=[-0.6, 3.6]
     ),
-    height=450,
-    plot_bgcolor="white",
-    paper_bgcolor="white",
+    height=500,
+    plot_bgcolor="#FFFFFF",
+    paper_bgcolor="#FFFFFF",
     legend=dict(
         orientation="h",
-        y=-0.1
+        y=-0.12,
+        font=dict(
+            size=15,
+            color="#222222"
+        )
     ),
-    margin=dict(l=30, r=30, t=70, b=50)
+    margin=dict(
+        l=40,
+        r=40,
+        t=80,
+        b=65
+    )
 )
 
 st.plotly_chart(
     fig_network,
-    use_container_width=True
+    use_container_width=True,
+    config={"displayModeBar": False}
 )
 
 st.write(
@@ -394,22 +419,42 @@ fig_bar.add_trace(
         y=result_df["예측값"],
         text=[f"{v:.1f}" for v in result_df["예측값"]],
         textposition="outside",
-        marker_color=["#77B5A3", "#82A9D9", "#E8BD76"]
+        marker_color=[
+            "#77B5A3",
+            "#82A9D9",
+            "#E8BD76"
+        ],
+        textfont=dict(
+            color="#222222",
+            size=14
+        )
     )
 )
 
 fig_bar.update_layout(
-    title="현재 환경 조건에서의 예측 결과",
+    title=dict(
+        text="현재 환경 조건에서의 예측 결과",
+        font=dict(size=21, color="#222222")
+    ),
     xaxis_title="예측 지표",
     yaxis_title="상대적 지표값",
-    yaxis=dict(range=[0, 115]),
+    yaxis=dict(
+        range=[0, 115],
+        tickfont=dict(color="#222222")
+    ),
+    xaxis=dict(
+        tickfont=dict(color="#222222")
+    ),
     height=420,
-    showlegend=False
+    showlegend=False,
+    plot_bgcolor="#FFFFFF",
+    paper_bgcolor="#FFFFFF"
 )
 
 st.plotly_chart(
     fig_bar,
-    use_container_width=True
+    use_container_width=True,
+    config={"displayModeBar": False}
 )
 
 
@@ -430,7 +475,6 @@ comparison_p = st.slider(
 )
 
 comparison_input = input_df.copy()
-
 comparison_input.loc[0, "phosphorus"] = comparison_p
 
 comparison_pred = model.predict(
@@ -468,16 +512,23 @@ fig_compare.add_trace(
 )
 
 fig_compare.update_layout(
-    title="현재 조건과 인산염 변경 조건 비교",
+    title=dict(
+        text="현재 조건과 인산염 변경 조건 비교",
+        font=dict(size=21, color="#222222")
+    ),
     xaxis_title="예측 지표",
     yaxis_title="상대적 지표값",
     barmode="group",
-    height=430
+    height=430,
+    plot_bgcolor="#FFFFFF",
+    paper_bgcolor="#FFFFFF",
+    font=dict(color="#222222")
 )
 
 st.plotly_chart(
     fig_compare,
-    use_container_width=True
+    use_container_width=True,
+    config={"displayModeBar": False}
 )
 
 st.dataframe(
@@ -511,7 +562,7 @@ with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 
 
 # -----------------------------
-# 계산 원리 및 한계
+# 계산 원리와 한계
 # -----------------------------
 with st.expander("계산 원리와 해석상 주의점"):
 
