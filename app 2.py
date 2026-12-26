@@ -1,10 +1,9 @@
 
-
 import streamlit as st
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import koreanize_matplotlib
+import matplotlib.font_manager as fm
 import networkx as nx
 
 from sklearn.model_selection import train_test_split
@@ -12,19 +11,57 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 
 
-# 페이지 설정
+# -----------------------------
+# 기본 설정
+# -----------------------------
 st.set_page_config(
     page_title="균근균-식물 공생 시뮬레이터",
     page_icon="🌱",
     layout="wide"
 )
 
+
+# -----------------------------
 # 한글 폰트 설정
-plt.rcParams["axes.unicode_minus"] = False
+# -----------------------------
+def set_korean_font():
+    candidates = [
+        "NanumGothic",
+        "Noto Sans CJK KR",
+        "Malgun Gothic",
+        "AppleGothic"
+    ]
+
+    installed_fonts = {
+        font.name for font in fm.fontManager.ttflist
+    }
+
+    for font in candidates:
+        if font in installed_fonts:
+            plt.rcParams["font.family"] = font
+            break
+
+    plt.rcParams["axes.unicode_minus"] = False
 
 
-FEATURES = ["phosphorus", "moisture", "carbon", "connectivity"]
-TARGETS = ["p_transfer", "carbon_transfer", "growth"]
+set_korean_font()
+
+
+# -----------------------------
+# 변수 및 지표 설정
+# -----------------------------
+FEATURES = [
+    "phosphorus",
+    "moisture",
+    "carbon",
+    "connectivity"
+]
+
+TARGETS = [
+    "p_transfer",
+    "carbon_transfer",
+    "growth"
+]
 
 TARGET_LABELS = [
     "균근균을 통한 인 공급 지표",
@@ -33,11 +70,11 @@ TARGET_LABELS = [
 ]
 
 
-# 머신러닝 모델 학습
+# -----------------------------
+# 가상 데이터 생성 및 AI 모델 학습
+# -----------------------------
 @st.cache_resource
 def train_model():
-
-    """설명용 가상 데이터로 모델을 학습한다."""
 
     rng = np.random.default_rng(42)
     n = 3000
@@ -56,7 +93,9 @@ def train_model():
     )
 
     df["p_transfer"] = (
-        100 * (1 - df["phosphorus"] / 100) * fungal_activity
+        100
+        * (1 - df["phosphorus"] / 100)
+        * fungal_activity
     )
 
     df["carbon_transfer"] = (
@@ -95,6 +134,7 @@ def train_model():
     metrics = []
 
     for i, label in enumerate(TARGET_LABELS):
+
         metrics.append({
             "지표": label,
             "MAE": mean_absolute_error(
@@ -113,7 +153,9 @@ def train_model():
 model, metrics_df, training_data = train_model()
 
 
-# 화면 구성
+# -----------------------------
+# 프로그램 제목 및 설명
+# -----------------------------
 st.title("🌱 균근균과 식물의 공생 시뮬레이터")
 
 st.write(
@@ -125,34 +167,40 @@ st.write(
 st.info(
     "주의: 현재 모델은 실제 실험·관측 자료가 아닌 "
     "임의의 가상 데이터와 가정식으로 학습됩니다. "
-    "따라서 결과는 실제 토양의 물질 이동량이나 식물 생장량이 아니라, "
+    "따라서 결과는 실제 토양의 물질 이동량이나 식물 생장량이 아니라 "
     "프로그램 안에서 정의한 상대적 시뮬레이션 지표입니다."
 )
 
 
+# -----------------------------
 # 환경 조건 조절
+# -----------------------------
 st.sidebar.header("환경 조건 조절")
 
 phosphorus = st.sidebar.slider(
     "이용 가능한 인산염 수준",
-    0, 100, 50, 5,
-    help="식물이 이용할 수 있는 인산염이 상대적으로 어느 정도인지 설정합니다."
+    0, 100, 50, 5
 )
 
 moisture = st.sidebar.slider(
-    "토양 수분 수준", 0, 100, 60, 5
+    "토양 수분 수준",
+    0, 100, 60, 5
 )
 
 carbon = st.sidebar.slider(
-    "식물의 탄소 공급 수준", 0, 100, 70, 5
+    "식물의 탄소 공급 수준",
+    0, 100, 70, 5
 )
 
 connectivity = st.sidebar.slider(
-    "공생 네트워크 연결 정도", 0, 100, 60, 5
+    "공생 네트워크 연결 정도",
+    0, 100, 60, 5
 )
 
 
-# 입력 데이터 생성
+# -----------------------------
+# AI 모델 예측
+# -----------------------------
 input_df = pd.DataFrame([{
     "phosphorus": phosphorus,
     "moisture": moisture,
@@ -167,7 +215,9 @@ p_transfer, carbon_transfer, growth = [
 ]
 
 
-# 현재 설정
+# -----------------------------
+# 현재 환경 조건 표시
+# -----------------------------
 st.subheader("현재 설정")
 
 c1, c2, c3, c4 = st.columns(4)
@@ -178,30 +228,50 @@ c3.metric("탄소 공급", carbon)
 c4.metric("네트워크 연결", connectivity)
 
 
-# AI 모델 예측 결과
+# -----------------------------
+# 예측 결과 표시
+# -----------------------------
 st.subheader("AI 모델의 시뮬레이션 결과")
 
 r1, r2, r3 = st.columns(3)
 
-r1.metric("인 공급 지표", f"{p_transfer:.1f} / 100")
-r2.metric("탄소 제공 지표", f"{carbon_transfer:.1f} / 100")
-r3.metric("생장 반응 지표", f"{growth:.1f} / 100")
+r1.metric(
+    "인 공급 지표",
+    f"{p_transfer:.1f} / 100"
+)
+
+r2.metric(
+    "탄소 제공 지표",
+    f"{carbon_transfer:.1f} / 100"
+)
+
+r3.metric(
+    "생장 반응 지표",
+    f"{growth:.1f} / 100"
+)
 
 
-# 네트워크 시각화
+# -----------------------------
+# 식물-균근균 네트워크 시각화
+# -----------------------------
 st.subheader("식물-균근균 공생 네트워크")
 
 st.caption(
-    "아래 연결 구조는 연결 정도를 보여주기 위한 예시 네트워크이며, "
-    "실제 특정 토양에서 관찰한 균사 연결 자료는 아닙니다."
+    "아래 연결 구조는 연결 정도를 보여주기 위한 예시이며, "
+    "실제 토양에서 관찰한 균사 연결 자료는 아닙니다."
 )
 
 plants = [
-    "식물 1", "식물 2", "식물 3", "식물 4"
+    "식물 1",
+    "식물 2",
+    "식물 3",
+    "식물 4"
 ]
 
 fungi = [
-    "균근균 A", "균근균 B", "균근균 C"
+    "균근균 A",
+    "균근균 B",
+    "균근균 C"
 ]
 
 possible_edges = [
@@ -221,9 +291,13 @@ G = nx.Graph()
 G.add_nodes_from(plants, kind="plant")
 G.add_nodes_from(fungi, kind="fungus")
 
-edge_count = int(round(1 + 8 * connectivity / 100))
+edge_count = int(
+    round(1 + 8 * connectivity / 100)
+)
 
-G.add_edges_from(possible_edges[:edge_count])
+G.add_edges_from(
+    possible_edges[:edge_count]
+)
 
 positions = {
     "식물 1": (0, 3),
@@ -286,23 +360,34 @@ st.pyplot(fig_net, use_container_width=True)
 plt.close(fig_net)
 
 
-# 결과 막대그래프
+# -----------------------------
+# 예측 결과 막대그래프
+# -----------------------------
 st.subheader("예측 지표 비교")
 
 fig_bar, ax_bar = plt.subplots(figsize=(8, 4))
 
-labels = ["인 공급", "탄소 제공", "생장 반응"]
-values = [p_transfer, carbon_transfer, growth]
+labels = [
+    "인 공급",
+    "탄소 제공",
+    "생장 반응"
+]
+
+values = [
+    p_transfer,
+    carbon_transfer,
+    growth
+]
 
 bars = ax_bar.bar(labels, values)
 
 ax_bar.set_ylim(0, 110)
 ax_bar.set_ylabel("상대적 지표값")
 ax_bar.set_title("현재 환경 조건에서의 예측 결과")
-
 ax_bar.grid(axis="y", alpha=0.25)
 
 for bar, value in zip(bars, values):
+
     ax_bar.text(
         bar.get_x() + bar.get_width() / 2,
         bar.get_height() + 1,
@@ -315,13 +400,14 @@ st.pyplot(fig_bar, use_container_width=True)
 plt.close(fig_bar)
 
 
-# 조건 변화 비교
+# -----------------------------
+# 인산염 수준 변화 비교
+# -----------------------------
 st.subheader("환경 조건 변화에 따른 결과 비교")
 
 st.write(
-    "왼쪽 슬라이더의 현재 조건을 기준으로, "
-    "아래에서 인산염 수준만 바꿔 "
-    "다른 조건과 결과를 비교할 수 있습니다."
+    "현재 조건을 기준으로 인산염 수준만 바꾸어 "
+    "예측 결과를 비교할 수 있습니다."
 )
 
 comparison_p = st.slider(
@@ -334,7 +420,9 @@ comparison_input = input_df.copy()
 
 comparison_input.loc[0, "phosphorus"] = comparison_p
 
-comparison_pred = model.predict(comparison_input)[0]
+comparison_pred = model.predict(
+    comparison_input
+)[0]
 
 comparison_df = pd.DataFrame({
     "지표": TARGET_LABELS,
@@ -347,8 +435,6 @@ st.dataframe(
     use_container_width=True
 )
 
-
-# 비교 그래프
 fig_compare, ax_compare = plt.subplots(figsize=(8, 4))
 
 comparison_df.plot(
@@ -358,7 +444,6 @@ comparison_df.plot(
 
 ax_compare.set_ylabel("상대적 지표값")
 ax_compare.set_title("현재 조건과 비교 조건")
-
 ax_compare.tick_params(
     axis="x",
     rotation=0
@@ -374,7 +459,9 @@ st.pyplot(fig_compare, use_container_width=True)
 plt.close(fig_compare)
 
 
-# 모델 성능
+# -----------------------------
+# AI 모델 성능 확인
+# -----------------------------
 with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 
     st.write(
@@ -395,7 +482,9 @@ with st.expander("AI 모델 성능 및 학습 데이터 확인"):
     )
 
 
-# 계산 원리 및 해석상 주의점
+# -----------------------------
+# 계산 원리 및 한계
+# -----------------------------
 with st.expander("계산 원리와 해석상 주의점"):
 
     st.markdown("""
@@ -416,6 +505,9 @@ with st.expander("계산 원리와 해석상 주의점"):
     """)
 
 
+# -----------------------------
+# 마무리 안내
+# -----------------------------
 st.caption(
     "교육·탐구용 시뮬레이션 | 실제 생태계의 물질 이동량을 "
     "측정하거나 확정적으로 예측하는 도구가 아닙니다."
