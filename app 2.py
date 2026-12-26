@@ -8,7 +8,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 
-
 # -----------------------------
 # 기본 설정
 # -----------------------------
@@ -18,43 +17,40 @@ st.set_page_config(
     layout="wide"
 )
 
-# 화면 전체 글씨 가독성 개선
+# -----------------------------
+# 전체 디자인
+# -----------------------------
 st.markdown("""
 <style>
-html, body, [class*="css"] {
-    color: #172033 !important;
-}
 h1, h2, h3 {
-    color: #14213D !important;
-    font-weight: 800 !important;
+    color: #34463D !important;
+    font-weight: 700 !important;
 }
-p, label, span {
-    color: #263449;
+
+p, label {
+    color: #46534B;
 }
+
 [data-testid="stMetricValue"] {
-    color: #123B2D !important;
-    font-weight: 800 !important;
+    color: #486B57 !important;
 }
+
 [data-testid="stMetricLabel"] {
-    color: #263449 !important;
-    font-size: 16px !important;
+    color: #526158 !important;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #F5F8F4;
+}
+
+.stSlider [data-baseweb="slider"] {
+    color: #789B83;
 }
 </style>
 """, unsafe_allow_html=True)
 
-
-FEATURES = [
-    "phosphorus",
-    "moisture",
-    "carbon",
-    "connectivity"
-]
-
-TARGETS = [
-    "p_transfer",
-    "carbon_transfer",
-    "growth"
-]
+FEATURES = ["phosphorus", "moisture", "carbon", "connectivity"]
+TARGETS = ["p_transfer", "carbon_transfer", "growth"]
 
 TARGET_LABELS = [
     "균근균을 통한 인 공급 지표",
@@ -62,13 +58,11 @@ TARGET_LABELS = [
     "생장 반응 지표"
 ]
 
-
 # -----------------------------
 # AI 모델 학습
 # -----------------------------
 @st.cache_resource
 def train_model():
-
     rng = np.random.default_rng(42)
     n = 3000
 
@@ -142,7 +136,6 @@ def train_model():
 
 model, metrics_df, training_data = train_model()
 
-
 # -----------------------------
 # 화면 제목
 # -----------------------------
@@ -155,38 +148,25 @@ st.write(
 )
 
 st.info(
-    "주의: 현재 모델은 실제 실험·관측 자료가 아닌 "
-    "가상 데이터와 가정식으로 학습됩니다. "
-    "따라서 결과는 실제 토양의 물질 이동량이나 식물 생장량이 아닌 "
-    "상대적 시뮬레이션 지표입니다."
+    "주의: 현재 모델은 실제 실험·관측 자료가 아닌 임의의 가상 데이터와 "
+    "가정식으로 학습됩니다. 따라서 결과는 실제 토양의 물질 이동량이나 "
+    "식물 생장량이 아니라 상대적 시뮬레이션 지표입니다."
 )
 
-
 # -----------------------------
-# 환경 변수 설정
+# 환경 조건 조절
 # -----------------------------
 st.sidebar.header("환경 조건 조절")
 
 phosphorus = st.sidebar.slider(
     "이용 가능한 인산염 수준",
-    0, 100, 50, 5
+    0, 100, 50, 5,
+    help="식물이 이용할 수 있는 인산염이 상대적으로 어느 정도인지 설정합니다."
 )
 
-moisture = st.sidebar.slider(
-    "토양 수분 수준",
-    0, 100, 60, 5
-)
-
-carbon = st.sidebar.slider(
-    "식물의 탄소 공급 수준",
-    0, 100, 70, 5
-)
-
-connectivity = st.sidebar.slider(
-    "공생 네트워크 연결 정도",
-    0, 100, 60, 5
-)
-
+moisture = st.sidebar.slider("토양 수분 수준", 0, 100, 60, 5)
+carbon = st.sidebar.slider("식물의 탄소 공급 수준", 0, 100, 70, 5)
+connectivity = st.sidebar.slider("공생 네트워크 연결 정도", 0, 100, 60, 5)
 
 input_df = pd.DataFrame([{
     "phosphorus": phosphorus,
@@ -196,11 +176,7 @@ input_df = pd.DataFrame([{
 }])
 
 pred = model.predict(input_df)[0]
-
-p_transfer, carbon_transfer, growth = [
-    float(x) for x in pred
-]
-
+p_transfer, carbon_transfer, growth = [float(x) for x in pred]
 
 # -----------------------------
 # 현재 설정
@@ -214,9 +190,8 @@ c2.metric("토양 수분", moisture)
 c3.metric("탄소 공급", carbon)
 c4.metric("네트워크 연결", connectivity)
 
-
 # -----------------------------
-# 예측 결과
+# 시뮬레이션 결과
 # -----------------------------
 st.subheader("AI 모델의 시뮬레이션 결과")
 
@@ -226,21 +201,19 @@ r1.metric("인 공급 지표", f"{p_transfer:.1f} / 100")
 r2.metric("탄소 제공 지표", f"{carbon_transfer:.1f} / 100")
 r3.metric("생장 반응 지표", f"{growth:.1f} / 100")
 
-
 # -----------------------------
-# 공통 그래프 디자인
+# 그래프 공통 색상
 # -----------------------------
 GRAPH_FONT = dict(
     family="Arial, sans-serif",
-    size=17,
-    color="#172033"
+    size=15,
+    color="#39483F"
 )
 
-GRID_COLOR = "#D5DCE5"
-
+GRID_COLOR = "#E5EAE5"
 
 # -----------------------------
-# 네트워크 시각화
+# 공생 네트워크
 # -----------------------------
 st.subheader("식물-균근균 공생 네트워크")
 
@@ -249,13 +222,8 @@ st.caption(
     "실제 특정 토양에서 관찰한 균사 연결 자료는 아닙니다."
 )
 
-plants = [
-    "식물 1", "식물 2", "식물 3", "식물 4"
-]
-
-fungi = [
-    "균근균 A", "균근균 B", "균근균 C"
-]
+plants = ["식물 1", "식물 2", "식물 3", "식물 4"]
+fungi = ["균근균 A", "균근균 B", "균근균 C"]
 
 possible_edges = [
     ("식물 1", "균근균 A"),
@@ -286,7 +254,6 @@ fig_net = go.Figure()
 
 # 연결선
 for start, end in selected_edges:
-
     x0, y0 = positions[start]
     x1, y1 = positions[end]
 
@@ -295,8 +262,8 @@ for start, end in selected_edges:
         y=[y0, y1],
         mode="lines",
         line=dict(
-            color="#64748B",
-            width=3
+            color="#B5C4B8",
+            width=2
         ),
         hoverinfo="none",
         showlegend=False
@@ -310,16 +277,15 @@ fig_net.add_trace(go.Scatter(
     text=plants,
     textposition="middle center",
     textfont=dict(
-        size=16,
-        color="#FFFFFF",
-        family="Arial, sans-serif"
+        size=14,
+        color="#34463D"
     ),
     marker=dict(
-        size=48,
-        color="#247A45",
+        size=42,
+        color="#DCEBDD",
         line=dict(
-            color="#14532D",
-            width=3
+            color="#91B69A",
+            width=2
         )
     ),
     name="식물",
@@ -334,16 +300,15 @@ fig_net.add_trace(go.Scatter(
     text=fungi,
     textposition="middle center",
     textfont=dict(
-        size=16,
-        color="#FFFFFF",
-        family="Arial, sans-serif"
+        size=14,
+        color="#34465A"
     ),
     marker=dict(
-        size=48,
-        color="#2463A6",
+        size=42,
+        color="#DCEAF5",
         line=dict(
-            color="#173B63",
-            width=3
+            color="#8CAFCB",
+            width=2
         )
     ),
     name="균근균",
@@ -352,14 +317,14 @@ fig_net.add_trace(go.Scatter(
 
 fig_net.update_layout(
     title=dict(
-        text=f"공생 네트워크 연결 구조 ({len(selected_edges)}개 연결)",
-        font=dict(size=22, color="#111827")
+        text=f"연결된 관계: {len(selected_edges)}개",
+        font=dict(size=19, color="#34463D")
     ),
     font=GRAPH_FONT,
-    height=530,
+    height=500,
     plot_bgcolor="#FFFFFF",
     paper_bgcolor="#FFFFFF",
-    margin=dict(l=40, r=40, t=80, b=40),
+    margin=dict(l=40, r=40, t=65, b=45),
     xaxis=dict(
         visible=False,
         range=[-0.8, 2.8]
@@ -371,11 +336,10 @@ fig_net.update_layout(
         scaleratio=1
     ),
     legend=dict(
-        font=dict(size=16, color="#172033"),
+        font=dict(size=14, color="#39483F"),
         orientation="h",
         y=-0.08
-    ),
-    showlegend=True
+    )
 )
 
 st.plotly_chart(
@@ -384,23 +348,13 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-
 # -----------------------------
-# 예측 결과 막대그래프
+# 예측 지표 막대그래프
 # -----------------------------
 st.subheader("예측 지표 비교")
 
-labels = [
-    "인 공급",
-    "탄소 제공",
-    "생장 반응"
-]
-
-values = [
-    p_transfer,
-    carbon_transfer,
-    growth
-]
+labels = ["인 공급", "탄소 제공", "생장 반응"]
+values = [p_transfer, carbon_transfer, growth]
 
 fig_bar = go.Figure()
 
@@ -408,17 +362,17 @@ fig_bar.add_trace(go.Bar(
     x=labels,
     y=values,
     marker=dict(
-        color=["#247A45", "#2463A6", "#C47A19"],
+        color=["#A9CDB1", "#A9C6DE", "#E8D2A8"],
         line=dict(
-            color=["#14532D", "#173B63", "#854D0E"],
-            width=2
+            color=["#789E82", "#819FBA", "#C8AD7D"],
+            width=1.5
         )
     ),
     text=[f"{v:.1f}" for v in values],
     textposition="outside",
     textfont=dict(
-        size=19,
-        color="#111827"
+        size=16,
+        color="#39483F"
     ),
     cliponaxis=False
 ))
@@ -426,36 +380,34 @@ fig_bar.add_trace(go.Bar(
 fig_bar.update_layout(
     title=dict(
         text="현재 환경 조건에서의 예측 결과",
-        font=dict(size=22, color="#111827")
+        font=dict(size=19, color="#34463D")
     ),
     font=GRAPH_FONT,
-    height=480,
+    height=450,
     plot_bgcolor="#FFFFFF",
     paper_bgcolor="#FFFFFF",
-    margin=dict(l=65, r=35, t=90, b=85),
+    margin=dict(l=55, r=30, t=75, b=65),
     showlegend=False,
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=19, color="#111827")
+            font=dict(size=16, color="#39483F")
         ),
-        tickfont=dict(size=17, color="#111827"),
+        tickfont=dict(size=14, color="#39483F"),
         showline=True,
-        linecolor="#475569",
-        linewidth=2
+        linecolor="#C8D2CA"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=19, color="#111827")
+            font=dict(size=16, color="#39483F")
         ),
-        tickfont=dict(size=16, color="#111827"),
+        tickfont=dict(size=14, color="#39483F"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#475569",
-        linewidth=2,
+        linecolor="#C8D2CA",
         zeroline=False
     )
 )
@@ -466,15 +418,14 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-
 # -----------------------------
-# 인산염 수준 비교
+# 환경 조건 변화 비교
 # -----------------------------
 st.subheader("환경 조건 변화에 따른 결과 비교")
 
 st.write(
     "현재 조건을 기준으로 인산염 수준만 바꾸어 "
-    "예측 결과가 어떻게 달라지는지 비교합니다."
+    "다른 조건과 결과를 비교할 수 있습니다."
 )
 
 comparison_p = st.slider(
@@ -492,16 +443,15 @@ comparison_df = pd.DataFrame({
     "지표": TARGET_LABELS,
     "현재 조건": pred,
     "비교 조건": comparison_pred
-})
+}).set_index("지표")
 
 st.dataframe(
-    comparison_df.set_index("지표").round(2),
+    comparison_df.round(2),
     use_container_width=True
 )
 
-
 # -----------------------------
-# 조건 비교 그래프
+# 비교 그래프
 # -----------------------------
 fig_compare = go.Figure()
 
@@ -509,10 +459,10 @@ fig_compare.add_trace(go.Bar(
     x=TARGET_LABELS,
     y=pred,
     name="현재 조건",
-    marker_color="#2463A6",
+    marker_color="#A9C6DE",
     text=[f"{v:.1f}" for v in pred],
     textposition="outside",
-    textfont=dict(size=16, color="#111827"),
+    textfont=dict(size=14, color="#39483F"),
     cliponaxis=False
 ))
 
@@ -520,26 +470,26 @@ fig_compare.add_trace(go.Bar(
     x=TARGET_LABELS,
     y=comparison_pred,
     name="비교 조건",
-    marker_color="#C47A19",
+    marker_color="#E8D2A8",
     text=[f"{v:.1f}" for v in comparison_pred],
     textposition="outside",
-    textfont=dict(size=16, color="#111827"),
+    textfont=dict(size=14, color="#39483F"),
     cliponaxis=False
 ))
 
 fig_compare.update_layout(
     title=dict(
         text="현재 조건과 비교 조건",
-        font=dict(size=22, color="#111827")
+        font=dict(size=19, color="#34463D")
     ),
     font=GRAPH_FONT,
-    height=540,
+    height=500,
     barmode="group",
     plot_bgcolor="#FFFFFF",
     paper_bgcolor="#FFFFFF",
-    margin=dict(l=65, r=35, t=100, b=140),
+    margin=dict(l=55, r=30, t=85, b=125),
     legend=dict(
-        font=dict(size=17, color="#111827"),
+        font=dict(size=14, color="#39483F"),
         orientation="h",
         y=1.08,
         x=0
@@ -547,26 +497,24 @@ fig_compare.update_layout(
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=19, color="#111827")
+            font=dict(size=16, color="#39483F")
         ),
-        tickfont=dict(size=15, color="#111827"),
+        tickfont=dict(size=13, color="#39483F"),
         tickangle=0,
         showline=True,
-        linecolor="#475569",
-        linewidth=2
+        linecolor="#C8D2CA"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=19, color="#111827")
+            font=dict(size=16, color="#39483F")
         ),
-        tickfont=dict(size=16, color="#111827"),
+        tickfont=dict(size=14, color="#39483F"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#475569",
-        linewidth=2,
+        linecolor="#C8D2CA",
         zeroline=False
     )
 )
@@ -577,9 +525,8 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-
 # -----------------------------
-# 모델 성능 확인
+# AI 모델 성능
 # -----------------------------
 with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 
@@ -600,9 +547,8 @@ with st.expander("AI 모델 성능 및 학습 데이터 확인"):
         use_container_width=True
     )
 
-
 # -----------------------------
-# 계산 원리와 한계
+# 계산 원리와 주의점
 # -----------------------------
 with st.expander("계산 원리와 해석상 주의점"):
 
@@ -622,7 +568,6 @@ with st.expander("계산 원리와 해석상 주의점"):
     - 실제 연구 결과와 비교하려면 논문이나 공개 실험 자료를 확보하고,
       변수 정의와 계산식을 근거에 맞게 수정해야 합니다.
     """)
-
 
 st.caption(
     "교육·탐구용 시뮬레이션 | 실제 생태계의 물질 이동량을 "
