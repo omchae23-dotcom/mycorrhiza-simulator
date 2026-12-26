@@ -1,4 +1,5 @@
 
+
 import streamlit as st
 import numpy as np
 import pandas as pd
@@ -419,4 +420,3 @@ st.caption(
     "교육·탐구용 시뮬레이션 | 실제 생태계의 물질 이동량을 "
     "측정하거나 확정적으로 예측하는 도구가 아닙니다."
 )
-    
