@@ -2,9 +2,7 @@
 import streamlit as st
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.font_manager as fm
-import networkx as nx
+import plotly.graph_objects as go
 
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
@@ -19,32 +17,6 @@ st.set_page_config(
     page_icon="🌱",
     layout="wide"
 )
-
-
-# -----------------------------
-# 한글 폰트 설정
-# -----------------------------
-def set_korean_font():
-    candidates = [
-        "NanumGothic",
-        "Noto Sans CJK KR",
-        "Malgun Gothic",
-        "AppleGothic"
-    ]
-
-    installed_fonts = {
-        font.name for font in fm.fontManager.ttflist
-    }
-
-    for font in candidates:
-        if font in installed_fonts:
-            plt.rcParams["font.family"] = font
-            break
-
-    plt.rcParams["axes.unicode_minus"] = False
-
-
-set_korean_font()
 
 
 # -----------------------------
@@ -134,7 +106,6 @@ def train_model():
     metrics = []
 
     for i, label in enumerate(TARGET_LABELS):
-
         metrics.append({
             "지표": label,
             "MAE": mean_absolute_error(
@@ -154,7 +125,7 @@ model, metrics_df, training_data = train_model()
 
 
 # -----------------------------
-# 프로그램 제목 및 설명
+# 제목 및 설명
 # -----------------------------
 st.title("🌱 균근균과 식물의 공생 시뮬레이터")
 
@@ -167,8 +138,8 @@ st.write(
 st.info(
     "주의: 현재 모델은 실제 실험·관측 자료가 아닌 "
     "임의의 가상 데이터와 가정식으로 학습됩니다. "
-    "따라서 결과는 실제 토양의 물질 이동량이나 식물 생장량이 아니라 "
-    "프로그램 안에서 정의한 상대적 시뮬레이션 지표입니다."
+    "결과는 실제 물질 이동량이 아니라 "
+    "프로그램에서 정의한 상대적 시뮬레이션 지표입니다."
 )
 
 
@@ -216,9 +187,9 @@ p_transfer, carbon_transfer, growth = [
 
 
 # -----------------------------
-# 현재 환경 조건 표시
+# 현재 설정 표시
 # -----------------------------
-st.subheader("현재 설정")
+st.subheader("현재 환경 조건")
 
 c1, c2, c3, c4 = st.columns(4)
 
@@ -252,12 +223,12 @@ r3.metric(
 
 
 # -----------------------------
-# 식물-균근균 네트워크 시각화
+# 네트워크 시각화
 # -----------------------------
 st.subheader("식물-균근균 공생 네트워크")
 
 st.caption(
-    "아래 연결 구조는 연결 정도를 보여주기 위한 예시이며, "
+    "연결 구조는 연결 정도를 시각화하기 위한 예시이며, "
     "실제 토양에서 관찰한 균사 연결 자료는 아닙니다."
 )
 
@@ -286,18 +257,9 @@ possible_edges = [
     ("식물 4", "균근균 C")
 ]
 
-G = nx.Graph()
+edge_count = int(round(1 + 8 * connectivity / 100))
 
-G.add_nodes_from(plants, kind="plant")
-G.add_nodes_from(fungi, kind="fungus")
-
-edge_count = int(
-    round(1 + 8 * connectivity / 100)
-)
-
-G.add_edges_from(
-    possible_edges[:edge_count]
-)
+selected_edges = possible_edges[:edge_count]
 
 positions = {
     "식물 1": (0, 3),
@@ -309,55 +271,101 @@ positions = {
     "균근균 C": (2, 0.3)
 }
 
-fig_net, ax_net = plt.subplots(figsize=(8, 4.5))
+edge_x = []
+edge_y = []
 
-nx.draw_networkx_nodes(
-    G,
-    positions,
-    nodelist=plants,
-    node_color="#9bd49b",
-    node_size=1700,
-    edgecolors="#397a39",
-    ax=ax_net,
-    label="식물"
+for source, target in selected_edges:
+
+    x0, y0 = positions[source]
+    x1, y1 = positions[target]
+
+    edge_x.extend([x0, x1, None])
+    edge_y.extend([y0, y1, None])
+
+
+fig_network = go.Figure()
+
+# 연결선
+fig_network.add_trace(
+    go.Scatter(
+        x=edge_x,
+        y=edge_y,
+        mode="lines",
+        line=dict(
+            width=2,
+            color="#999999"
+        ),
+        hoverinfo="none",
+        showlegend=False
+    )
 )
 
-nx.draw_networkx_nodes(
-    G,
-    positions,
-    nodelist=fungi,
-    node_color="#9bc8ed",
-    node_size=1700,
-    edgecolors="#356b99",
-    ax=ax_net,
-    label="균근균"
+# 식물 노드
+fig_network.add_trace(
+    go.Scatter(
+        x=[positions[p][0] for p in plants],
+        y=[positions[p][1] for p in plants],
+        mode="markers+text",
+        text=plants,
+        textposition="middle left",
+        textfont=dict(size=14),
+        marker=dict(
+            size=35,
+            color="#9BD49B",
+            line=dict(width=2, color="#397A39")
+        ),
+        name="식물",
+        hovertemplate="%{text}<extra></extra>"
+    )
 )
 
-nx.draw_networkx_edges(
-    G,
-    positions,
-    width=2,
-    edge_color="#777777",
-    ax=ax_net
+# 균근균 노드
+fig_network.add_trace(
+    go.Scatter(
+        x=[positions[f][0] for f in fungi],
+        y=[positions[f][1] for f in fungi],
+        mode="markers+text",
+        text=fungi,
+        textposition="middle right",
+        textfont=dict(size=14),
+        marker=dict(
+            size=35,
+            color="#9BC8ED",
+            line=dict(width=2, color="#356B99")
+        ),
+        name="균근균",
+        hovertemplate="%{text}<extra></extra>"
+    )
 )
 
-nx.draw_networkx_labels(
-    G,
-    positions,
-    font_size=9,
-    ax=ax_net
+fig_network.update_layout(
+    title="식물과 균근균 사이의 공생 연결 구조",
+    xaxis=dict(
+        visible=False,
+        range=[-1, 3]
+    ),
+    yaxis=dict(
+        visible=False,
+        range=[-0.7, 3.7]
+    ),
+    height=450,
+    plot_bgcolor="white",
+    paper_bgcolor="white",
+    legend=dict(
+        orientation="h",
+        y=-0.1
+    ),
+    margin=dict(l=30, r=30, t=70, b=50)
 )
 
-ax_net.set_title(
-    f"연결된 관계: {G.number_of_edges()}개"
+st.plotly_chart(
+    fig_network,
+    use_container_width=True
 )
 
-ax_net.legend()
-ax_net.axis("off")
-
-st.pyplot(fig_net, use_container_width=True)
-
-plt.close(fig_net)
+st.write(
+    f"현재 네트워크 연결 수: {len(selected_edges)}개"
+)
 
 
 # -----------------------------
@@ -365,39 +373,44 @@ plt.close(fig_net)
 # -----------------------------
 st.subheader("예측 지표 비교")
 
-fig_bar, ax_bar = plt.subplots(figsize=(8, 4))
+result_df = pd.DataFrame({
+    "지표": [
+        "인 공급",
+        "탄소 제공",
+        "생장 반응"
+    ],
+    "예측값": [
+        p_transfer,
+        carbon_transfer,
+        growth
+    ]
+})
 
-labels = [
-    "인 공급",
-    "탄소 제공",
-    "생장 반응"
-]
+fig_bar = go.Figure()
 
-values = [
-    p_transfer,
-    carbon_transfer,
-    growth
-]
-
-bars = ax_bar.bar(labels, values)
-
-ax_bar.set_ylim(0, 110)
-ax_bar.set_ylabel("상대적 지표값")
-ax_bar.set_title("현재 환경 조건에서의 예측 결과")
-ax_bar.grid(axis="y", alpha=0.25)
-
-for bar, value in zip(bars, values):
-
-    ax_bar.text(
-        bar.get_x() + bar.get_width() / 2,
-        bar.get_height() + 1,
-        f"{value:.1f}",
-        ha="center"
+fig_bar.add_trace(
+    go.Bar(
+        x=result_df["지표"],
+        y=result_df["예측값"],
+        text=[f"{v:.1f}" for v in result_df["예측값"]],
+        textposition="outside",
+        marker_color=["#77B5A3", "#82A9D9", "#E8BD76"]
     )
+)
 
-st.pyplot(fig_bar, use_container_width=True)
+fig_bar.update_layout(
+    title="현재 환경 조건에서의 예측 결과",
+    xaxis_title="예측 지표",
+    yaxis_title="상대적 지표값",
+    yaxis=dict(range=[0, 115]),
+    height=420,
+    showlegend=False
+)
 
-plt.close(fig_bar)
+st.plotly_chart(
+    fig_bar,
+    use_container_width=True
+)
 
 
 # -----------------------------
@@ -425,38 +438,52 @@ comparison_pred = model.predict(
 )[0]
 
 comparison_df = pd.DataFrame({
-    "지표": TARGET_LABELS,
+    "지표": [
+        "인 공급",
+        "탄소 제공",
+        "생장 반응"
+    ],
     "현재 조건": pred,
     "비교 조건": comparison_pred
-}).set_index("지표")
+})
 
-st.dataframe(
-    comparison_df.round(2),
+fig_compare = go.Figure()
+
+fig_compare.add_trace(
+    go.Bar(
+        name="현재 조건",
+        x=comparison_df["지표"],
+        y=comparison_df["현재 조건"],
+        marker_color="#82A9D9"
+    )
+)
+
+fig_compare.add_trace(
+    go.Bar(
+        name="비교 조건",
+        x=comparison_df["지표"],
+        y=comparison_df["비교 조건"],
+        marker_color="#E8BD76"
+    )
+)
+
+fig_compare.update_layout(
+    title="현재 조건과 인산염 변경 조건 비교",
+    xaxis_title="예측 지표",
+    yaxis_title="상대적 지표값",
+    barmode="group",
+    height=430
+)
+
+st.plotly_chart(
+    fig_compare,
     use_container_width=True
 )
 
-fig_compare, ax_compare = plt.subplots(figsize=(8, 4))
-
-comparison_df.plot(
-    kind="bar",
-    ax=ax_compare
+st.dataframe(
+    comparison_df.set_index("지표").round(2),
+    use_container_width=True
 )
-
-ax_compare.set_ylabel("상대적 지표값")
-ax_compare.set_title("현재 조건과 비교 조건")
-ax_compare.tick_params(
-    axis="x",
-    rotation=0
-)
-
-ax_compare.grid(
-    axis="y",
-    alpha=0.25
-)
-
-st.pyplot(fig_compare, use_container_width=True)
-
-plt.close(fig_compare)
 
 
 # -----------------------------
@@ -465,8 +492,9 @@ plt.close(fig_compare)
 with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 
     st.write(
-        "학습 데이터는 가상 수식으로 생성되었으며, "
-        "아래 성능은 해당 가상 데이터의 일부를 나누어 평가한 값입니다."
+        "아래 성능은 가상 데이터를 학습용과 평가용으로 "
+        "나누어 평가한 결과입니다. 실제 자연현상에 대한 "
+        "예측 정확도를 의미하지 않습니다."
     )
 
     st.dataframe(
@@ -488,25 +516,34 @@ with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 with st.expander("계산 원리와 해석상 주의점"):
 
     st.markdown("""
-    - **인 공급 지표:** 이용 가능한 인산염 수준이 낮고,
-      수분·탄소 공급·연결 정도가 높을수록 커지도록 가정했습니다.
+    **1. 인 공급 지표**
 
-    - **탄소 제공 지표:** 식물의 탄소 공급 수준과
-      수분·연결 정도 등을 반영하도록 단순화했습니다.
+    이용 가능한 인산염 수준이 낮고, 토양 수분과
+    탄소 공급 및 네트워크 연결 정도가 높을수록
+    커지도록 가정했습니다.
 
-    - **생장 반응 지표:** 인산염 수준, 인 공급 지표,
-      수분, 탄소 제공 지표를 임의의 가중치로 결합했습니다.
+    **2. 탄소 제공 지표**
 
-    - 위 식들은 실제 생태계에서 검증된 정량 법칙이 아닙니다.
-      교육용 시뮬레이션을 위해 설정한 가정입니다.
+    식물의 탄소 공급 수준과 인산염, 수분,
+    네트워크 연결 정도를 반영하도록 단순화했습니다.
 
-    - 실제 연구 결과와 비교하려면 논문이나 공개 실험 자료를 확보하고,
-      변수 정의와 계산식을 근거에 맞게 수정해야 합니다.
+    **3. 생장 반응 지표**
+
+    인산염 수준, 인 공급 지표, 토양 수분,
+    탄소 제공 지표를 임의의 가중치로 결합했습니다.
+
+    **4. 모델의 한계**
+
+    위 계산식은 실제 생태계에서 검증된 정량 법칙이 아닙니다.
+    교육용 시뮬레이션을 위해 설정한 가정입니다.
+
+    실제 연구 결과와 비교하려면 논문이나 공개 실험 자료를 확보하고,
+    변수 정의와 계산식을 근거에 맞게 수정해야 합니다.
     """)
 
 
 # -----------------------------
-# 마무리 안내
+# 마무리
 # -----------------------------
 st.caption(
     "교육·탐구용 시뮬레이션 | 실제 생태계의 물질 이동량을 "
