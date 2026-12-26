@@ -8,12 +8,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 
-# -----------------------------
+
 # 기본 설정
-# -----------------------------
 st.set_page_config(
     page_title="균근균-식물 공생 시뮬레이터",
-    page_icon="🌱",
+    page_icon="",
     layout="wide"
 )
 
@@ -26,9 +25,8 @@ TARGET_LABELS = [
     "생장 반응 지표"
 ]
 
-# -----------------------------
+
 # AI 모델 학습
-# -----------------------------
 @st.cache_resource
 def train_model():
     rng = np.random.default_rng(42)
@@ -104,10 +102,9 @@ def train_model():
 
 model, metrics_df, training_data = train_model()
 
-# -----------------------------
+
 # 화면 제목
-# -----------------------------
-st.title("🌱 균근균과 식물의 공생 시뮬레이터")
+st.title(" 균근균과 식물의 공생 시뮬레이터")
 
 st.write(
     "토양 환경과 공생 네트워크 조건을 조절하고, "
@@ -121,9 +118,8 @@ st.info(
     "식물 생장량이 아니라 상대적 시뮬레이션 지표입니다."
 )
 
-# -----------------------------
+
 # 환경 조건 조절
-# -----------------------------
 st.sidebar.header("환경 조건 조절")
 
 phosphorus = st.sidebar.slider(
@@ -156,9 +152,8 @@ input_df = pd.DataFrame([{
 pred = model.predict(input_df)[0]
 p_transfer, carbon_transfer, growth = [float(x) for x in pred]
 
-# -----------------------------
+
 # 현재 설정
-# -----------------------------
 st.subheader("현재 설정")
 
 c1, c2, c3, c4 = st.columns(4)
@@ -168,9 +163,8 @@ c2.metric("토양 수분", moisture)
 c3.metric("탄소 공급", carbon)
 c4.metric("네트워크 연결", connectivity)
 
-# -----------------------------
+
 # 시뮬레이션 결과
-# -----------------------------
 st.subheader("AI 모델의 시뮬레이션 결과")
 
 r1, r2, r3 = st.columns(3)
@@ -179,9 +173,8 @@ r1.metric("인 공급 지표", f"{p_transfer:.1f} / 100")
 r2.metric("탄소 제공 지표", f"{carbon_transfer:.1f} / 100")
 r3.metric("생장 반응 지표", f"{growth:.1f} / 100")
 
-# -----------------------------
-# 그래프 공통 디자인
-# -----------------------------
+
+# 그래프
 GRAPH_FONT = dict(
     family="Arial, sans-serif",
     size=17,
@@ -192,9 +185,8 @@ GRID_COLOR = "#E7E9E7"
 PLOT_BG = "#FFFFFF"
 PAPER_BG = "#FFFFFF"
 
-# -----------------------------
+
 # 공생 네트워크
-# -----------------------------
 st.subheader("식물-균근균 공생 네트워크")
 
 st.caption(
@@ -328,9 +320,8 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-# -----------------------------
+
 # 예측 지표 막대그래프
-# -----------------------------
 st.subheader("예측 지표 비교")
 
 labels = ["인 공급", "탄소 제공", "생장 반응"]
@@ -398,9 +389,8 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-# -----------------------------
+
 # 환경 조건 변화 비교
-# -----------------------------
 st.subheader("환경 조건 변화에 따른 결과 비교")
 
 st.write(
@@ -430,9 +420,8 @@ st.dataframe(
     use_container_width=True
 )
 
-# -----------------------------
+
 # 비교 그래프
-# -----------------------------
 fig_compare = go.Figure()
 
 fig_compare.add_trace(go.Bar(
@@ -505,9 +494,8 @@ st.plotly_chart(
     config={"displayModeBar": False}
 )
 
-# -----------------------------
+
 # AI 모델 성능
-# -----------------------------
 with st.expander("AI 모델 성능 및 학습 데이터 확인"):
 
     st.write(
@@ -527,9 +515,7 @@ with st.expander("AI 모델 성능 및 학습 데이터 확인"):
         use_container_width=True
     )
 
-# -----------------------------
-# 계산 원리와 주의점
-# -----------------------------
+
 with st.expander("계산 원리와 해석상 주의점"):
 
     st.markdown("""
