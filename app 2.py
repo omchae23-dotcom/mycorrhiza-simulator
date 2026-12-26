@@ -185,12 +185,12 @@ r3.metric("생장 반응 지표", f"{growth:.1f} / 100")
 GRAPH_FONT = dict(
     family="Arial, sans-serif",
     size=17,
-    color="#F2F2F2"
+    color="#26332B"
 )
 
-GRID_COLOR = "#454545"
-PLOT_BG = "#0E0E0E"
-PAPER_BG = "#0E0E0E"
+GRID_COLOR = "#E7E9E7"
+PLOT_BG = "#FFFFFF"
+PAPER_BG = "#FFFFFF"
 
 # -----------------------------
 # 공생 네트워크
@@ -242,7 +242,7 @@ for start, end in selected_edges:
         y=[y0, y1],
         mode="lines",
         line=dict(
-            color="#68766C",
+            color="#B8C3BA",
             width=2
         ),
         hoverinfo="none",
@@ -298,7 +298,7 @@ fig_net.add_trace(go.Scatter(
 fig_net.update_layout(
     title=dict(
         text=f"연결된 관계: {len(selected_edges)}개",
-        font=dict(size=22, color="#F2F2F2")
+        font=dict(size=22, color="#26332B")
     ),
     font=GRAPH_FONT,
     height=530,
@@ -316,7 +316,7 @@ fig_net.update_layout(
         scaleratio=1
     ),
     legend=dict(
-        font=dict(size=14, color="#F2F2F2"),
+        font=dict(size=14, color="#26332B"),
         orientation="h",
         y=-0.08
     )
@@ -352,7 +352,7 @@ fig_bar.add_trace(go.Bar(
     textposition="outside",
     textfont=dict(
         size=16,
-        color="#FFFFFF"
+        color="#26332B"
     ),
     cliponaxis=False
 ))
@@ -360,7 +360,7 @@ fig_bar.add_trace(go.Bar(
 fig_bar.update_layout(
     title=dict(
         text="현재 환경 조건에서의 예측 결과",
-        font=dict(size=22, color="#FFFFFF")
+        font=dict(size=22, color="#26332B")
     ),
     font=GRAPH_FONT,
     height=480,
@@ -371,23 +371,23 @@ fig_bar.update_layout(
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=19, color="#FFFFFF")
+            font=dict(size=19, color="#26332B")
         ),
-        tickfont=dict(size=17, color="#FFFFFF"),
+        tickfont=dict(size=17, color="#26332B"),
         showline=True,
-        linecolor="#777777"
+        linecolor="#C8D2CA"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=19, color="#FFFFFF")
+            font=dict(size=19, color="#26332B")
         ),
-        tickfont=dict(size=17, color="#FFFFFF"),
+        tickfont=dict(size=17, color="#26332B"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#777777",
+        linecolor="#C8D2CA",
         zeroline=False
     )
 )
@@ -442,7 +442,7 @@ fig_compare.add_trace(go.Bar(
     marker_color="#A9C7E2",
     text=[f"{v:.1f}" for v in pred],
     textposition="outside",
-    textfont=dict(size=14, color="#FFFFFF"),
+    textfont=dict(size=14, color="#26332B"),
     cliponaxis=False
 ))
 
@@ -453,14 +453,14 @@ fig_compare.add_trace(go.Bar(
     marker_color="#E8CF9F",
     text=[f"{v:.1f}" for v in comparison_pred],
     textposition="outside",
-    textfont=dict(size=14, color="#FFFFFF"),
+    textfont=dict(size=14, color="#26332B"),
     cliponaxis=False
 ))
 
 fig_compare.update_layout(
     title=dict(
         text="현재 조건과 비교 조건",
-        font=dict(size=22, color="#FFFFFF")
+        font=dict(size=22, color="#26332B")
     ),
     font=GRAPH_FONT,
     height=540,
@@ -469,7 +469,7 @@ fig_compare.update_layout(
     paper_bgcolor=PAPER_BG,
     margin=dict(l=55, r=30, t=85, b=125),
     legend=dict(
-        font=dict(size=14, color="#FFFFFF"),
+        font=dict(size=14, color="#26332B"),
         orientation="h",
         y=1.08,
         x=0
@@ -477,24 +477,24 @@ fig_compare.update_layout(
     xaxis=dict(
         title=dict(
             text="예측 지표",
-            font=dict(size=19, color="#FFFFFF")
+            font=dict(size=19, color="#26332B")
         ),
-        tickfont=dict(size=13, color="#FFFFFF"),
+        tickfont=dict(size=13, color="#26332B"),
         tickangle=0,
         showline=True,
-        linecolor="#777777"
+        linecolor="#C8D2CA"
     ),
     yaxis=dict(
         title=dict(
             text="상대적 지표값",
-            font=dict(size=19, color="#FFFFFF")
+            font=dict(size=19, color="#26332B")
         ),
-        tickfont=dict(size=17, color="#FFFFFF"),
+        tickfont=dict(size=17, color="#26332B"),
         range=[0, 115],
         dtick=20,
         gridcolor=GRID_COLOR,
         showline=True,
-        linecolor="#777777",
+        linecolor="#C8D2CA",
         zeroline=False
     )
 )
